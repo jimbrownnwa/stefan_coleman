@@ -1,0 +1,15 @@
+{
+    "mcpServers": {
+      "n8n-mcp": {
+        "command": "cmd",
+        "args": ["/c npx n8n-mcp"],
+        "env": {
+          "MCP_MODE": "stdio",
+          "LOG_LEVEL": "error",
+          "DISABLE_CONSOLE_OUTPUT": "true",
+          "N8N_API_URL": "https://n8n.srv1234150.hstgr.cloud",
+          "N8N_API_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZDBlN2VjZC1iM2MwLTRiYWMtODU4Mi0xODUyMmUzZDE1NWMiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwiaWF0IjoxNzY3NTUxNTI1LCJleHAiOjE3NzI2NjUyMDB9.QSrSK9rVOPmXVkgsa9pySpoDmHSUdqoFoN12zrj5pXo"
+        }
+      }
+    }
+  }

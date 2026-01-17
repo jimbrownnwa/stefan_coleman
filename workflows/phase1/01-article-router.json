@@ -1,0 +1,240 @@
+{
+  "name": "Article Router",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "class-action-submission",
+        "formTitle": "Submit Class Action Article",
+        "formDescription": "Upload a class action document and select the article type to generate.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Article Type",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  "Investigation",
+                  "Settlement",
+                  "Complaint",
+                  "News"
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Case PDF Document",
+              "fieldType": "file",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Custom Instructions",
+              "fieldType": "textarea",
+              "placeholder": "Enter any custom instructions for the article generation (optional)"
+            },
+            {
+              "fieldLabel": "Defendant Name",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "e.g., Acme Corporation"
+            },
+            {
+              "fieldLabel": "Case Number",
+              "fieldType": "text",
+              "placeholder": "e.g., 1:24-cv-12345 (optional for investigations)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.1,
+      "position": [260, 300],
+      "id": "form-trigger-node",
+      "name": "Article Submission Form",
+      "webhookId": "class-action-submission"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Case_PDF_Document",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [480, 300],
+      "id": "extract-pdf-node",
+      "name": "Extract PDF Text"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.Article_Type }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "Investigation",
+              "output": 0
+            },
+            {
+              "value2": "Settlement",
+              "output": 1
+            },
+            {
+              "value2": "Complaint",
+              "output": 2
+            },
+            {
+              "value2": "News",
+              "output": 3
+            }
+          ]
+        },
+        "fallbackOutput": 4
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [700, 300],
+      "id": "article-type-switch",
+      "name": "Route by Article Type"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "INVESTIGATION_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 100],
+      "id": "exec-investigation",
+      "name": "Execute Investigation Workflow"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "SETTLEMENT_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 240],
+      "id": "exec-settlement",
+      "name": "Execute Settlement Workflow"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "COMPLAINT_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 380],
+      "id": "exec-complaint",
+      "name": "Execute Complaint Workflow"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "NEWS_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 520],
+      "id": "exec-news",
+      "name": "Execute News Workflow"
+    },
+    {
+      "parameters": {
+        "content": "## Article Router Workflow\n\nThis is the main entry point for article generation.\n\n**Flow:**\n1. Form submission with article type selection\n2. PDF extraction from uploaded document\n3. Route to appropriate article-type sub-workflow\n4. Each sub-workflow handles generation and calls Publish & Distribute\n\n**Setup Required:**\nAfter importing all workflows, update the Execute Workflow nodes with the correct workflow IDs for:\n- Investigation Workflow\n- Settlement Workflow\n- Complaint Workflow\n- News Workflow",
+        "height": 460,
+        "width": 380,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [200, 500],
+      "typeVersion": 1,
+      "id": "sticky-note-1",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Article Submission Form": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Route by Article Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Article Type": {
+      "main": [
+        [
+          {
+            "node": "Execute Investigation Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Settlement Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Complaint Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute News Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

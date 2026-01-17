@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(n8n-mcp-skills:n8n-mcp-tools-expert)",
+      "Bash(claude mcp list:*)"
+    ]
+  }
+}

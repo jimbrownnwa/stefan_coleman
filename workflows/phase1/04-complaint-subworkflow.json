@@ -1,0 +1,150 @@
+{
+  "name": "Sub: Complaint Article",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "complaint-article",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "webhookId": "complaint-article"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "claude-sonnet-4-5-20250929"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Act as a legal news journalist for Class Action News. You are writing a NEWS-STYLE article about a newly filed class action complaint.\n\n**ARTICLE TYPE:** New Complaint (News Coverage)\n**TARGET WORD COUNT:** 400-800 words\n**TONE:** News-style, factual, forward-looking, objective\n**PURPOSE:** Provide timely news coverage, capture case tracking signups\n\n**SOURCE DOCUMENT (Complaint):**\n{{ $json.text }}\n\n**CASE INFORMATION:**\n- Defendant: {{ $json.Defendant_Name }}\n- Case Number: {{ $json.Case_Number }}\n\n**CUSTOM INSTRUCTIONS:**\n{{ $json.Custom_Instructions }}\n\n**REQUIRED STRUCTURE:**\n\n1. **Headline** (H1)\n   - News-style format\n   - Include defendant name + \"hit with class action\" or similar\n   - Examples:\n     * \"[Defendant] Hit with Class Action Over [Issue]\"\n     * \"Class Action Filed Against [Defendant] Alleging [Claims]\"\n     * \"[Defendant] Faces Class Action Lawsuit Over [Practice]\"\n   - Make it newsworthy but factual\n\n2. **Case Info Box** (structured div at top)\n   - Create div with class=\"case-info-box\"\n   - Include:\n     * Defendant: [Company name]\n     * Plaintiff Law Firm(s): [Extract from complaint]\n     * Court: [Full court name]\n     * Case Number: {{ $json.Case_Number }}\n     * Date Filed: [Extract from document]\n   - Format as structured list\n\n3. **What the Lawsuit Alleges** (H2, 2-3 paragraphs)\n   - Lead paragraph (inverted pyramid style):\n     * Who filed suit\n     * Against whom\n     * What they're claiming\n     * When it was filed\n   - Second paragraph:\n     * Key allegations in detail\n     * Specific claims or violations cited\n     * Factual basis from complaint\n   - Third paragraph (if needed):\n     * Additional context\n     * Background on the defendant's practices\n     * Any statements or responses (if available)\n   - Use \"alleges\" and \"claims\" language (not proven facts)\n   - Remain neutral and objective\n\n4. **Who May Be Affected** (H2)\n   - Explain the potential class definition\n   - Who might be included if class is certified\n   - Be clear this is POTENTIAL (class not yet certified)\n   - Include:\n     * Time period\n     * Geographic scope\n     * Products/services involved\n     * Types of consumers affected\n   - Use language like \"may include\" and \"potentially affected\"\n\n5. **What Happens Next** (H2)\n   - Explain the litigation process ahead:\n     * Defendant will respond to complaint\n     * Plaintiffs will seek class certification\n     * Discovery process\n     * Potential settlement negotiations\n     * Timeline is uncertain (months to years)\n   - Educational tone\n   - Set realistic expectations\n   - Mention that affected consumers can:\n     * Track case developments\n     * Sign up for updates\n     * Potentially join if class certified\n\n6. **Complaint Document Reference**\n   - Simple paragraph mentioning the embedded complaint\n   - \"Read the full complaint document below.\"\n   - Do NOT create embed code (theme handles this)\n\n**FORMATTING REQUIREMENTS:**\n- Use HTML formatting ONLY: <h1>, <h2>, <p>, <ul>, <li>, <div>, <strong>, <em>\n- Do NOT use markdown\n- Do NOT wrap output in ```html code blocks\n- Output ONLY the HTML content, no preamble\n- Use class=\"case-info-box\" for the case information div\n\n**EXCLUSIONS - DO NOT INCLUDE:**\n- FAQ section (case too new)\n- Eligibility determination (class not certified)\n- Claim filing instructions (no settlement yet)\n- Infographic\n- Payment information\n- Table of Contents\n\n**CTA PLACEMENT NOTES:**\n- WordPress theme will inject case tracker signup after \"What Happens Next\"\n- Do NOT write CTA HTML\n- Content should motivate tracking the case\n\n**TONE GUIDELINES:**\n- Objective journalism style\n- Factual, not promotional\n- Use \"alleges\" and \"claims\" (not proven)\n- Forward-looking (what comes next)\n- Educational about legal process\n- Neutral toward both parties\n- 8th grade reading level\n\n**LEGAL LANGUAGE:**\n- Always say \"alleges\" or \"claims\" when describing accusations\n- Never state allegations as proven facts\n- Use \"potential class members\" or \"may be affected\"\n- Clarify that class certification is pending\n\nI only want HTML format in output. No markdown, no code blocks, no explanations."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "id": "generate-article",
+      "name": "Generate Complaint Article",
+      "credentials": {
+        "anthropicApi": {
+          "id": "QIUyAAWFmOxaIZc6",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare payload for Publish & Distribute workflow\nconst articleHtml = $input.item.json.content[0].text;\nconst formData = $('Webhook Trigger').item.json;\n\nreturn {\n  json: {\n    articleHtml: articleHtml,\n    articleType: 'complaint',\n    defendant: formData.Defendant_Name,\n    caseNumber: formData.Case_Number,\n    ctaType: 'case_tracker',\n    pdfUrl: formData.pdfUrl || null,  // Complaint PDF should be embedded\n    customInstructions: formData.Custom_Instructions || '',\n    metaData: {\n      defendant: formData.Defendant_Name,\n      caseNumber: formData.Case_Number,\n      articleType: 'complaint',\n      hasPDF: !!formData.pdfUrl\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300],
+      "id": "prepare-payload",
+      "name": "Prepare Payload"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "PUBLISH_DISTRIBUTE_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [900, 300],
+      "id": "exec-publish",
+      "name": "Execute Publish & Distribute"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1120, 300],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Complaint Article Sub-Workflow\n\n**Purpose:** Generate 400-800 word news-style articles for newly filed complaints\n\n**Key Features:**\n- News journalism style\n- Case Info box\n- Objective, factual reporting\n- Legal process education\n- Case tracker CTA\n- PDF embedding\n\n**Exclusions:**\n- No FAQ (too early)\n- No eligibility info (not certified)\n- No infographic\n- No claim filing (no settlement)\n\n**Tone:**\n- Use \"alleges\" and \"claims\"\n- Never state as proven fact\n- Neutral to both parties\n- Educational about process\n\n**Setup Required:**\nUpdate Execute Workflow node with Publish & Distribute workflow ID.\n\n**Word Count Target:** 400-800 words",
+        "height": 520,
+        "width": 340,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [180, 480],
+      "typeVersion": 1,
+      "id": "sticky-note",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate Complaint Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Complaint Article": {
+      "main": [
+        [
+          {
+            "node": "Prepare Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Payload": {
+      "main": [
+        [
+          {
+            "node": "Execute Publish & Distribute",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Publish & Distribute": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

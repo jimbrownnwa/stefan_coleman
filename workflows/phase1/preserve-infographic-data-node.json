@@ -1,0 +1,64 @@
+{
+  "name": "Preserve Infographic Data Node",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "article-html",
+              "name": "articleHtml",
+              "value": "={{ $json.articleHtml }}",
+              "type": "string"
+            },
+            {
+              "id": "article-type",
+              "name": "articleType",
+              "value": "={{ $json.articleType }}",
+              "type": "string"
+            },
+            {
+              "id": "defendant",
+              "name": "defendant",
+              "value": "={{ $json.defendant }}",
+              "type": "string"
+            },
+            {
+              "id": "case-number",
+              "name": "caseNumber",
+              "value": "={{ $json.caseNumber }}",
+              "type": "string"
+            },
+            {
+              "id": "cta-type",
+              "name": "ctaType",
+              "value": "={{ $json.ctaType }}",
+              "type": "string"
+            },
+            {
+              "id": "has-infographic",
+              "name": "hasInfographic",
+              "value": "={{ $json.infographic !== undefined && $json.infographic !== null }}",
+              "type": "boolean"
+            },
+            {
+              "id": "infographic-data",
+              "name": "infographicData",
+              "value": "={{ $json.infographic || null }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1600, 500],
+      "id": "preserve-data",
+      "name": "Preserve Infographic Data"
+    }
+  ],
+  "connections": {}
+}

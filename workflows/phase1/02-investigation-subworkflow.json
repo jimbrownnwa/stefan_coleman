@@ -1,0 +1,150 @@
+{
+  "name": "Sub: Investigation Article",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "investigation-article",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "webhookId": "investigation-article"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "claude-sonnet-4-5-20250929"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Act as a professional legal content writer for Class Action News. You are writing an INVESTIGATION article to generate leads for an active investigation.\n\n**ARTICLE TYPE:** Investigation (Lead Generation)\n**TARGET WORD COUNT:** 300-600 words\n**TONE:** Direct, urgent, action-oriented\n**PURPOSE:** Generate qualified leads for active investigation\n\n**SOURCE DOCUMENT:**\n{{ $json.text }}\n\n**CASE INFORMATION:**\n- Defendant: {{ $json.Defendant_Name }}\n- Case Number: {{ $json.Case_Number }}\n\n**CUSTOM INSTRUCTIONS:**\n{{ $json.Custom_Instructions }}\n\n**REQUIRED STRUCTURE:**\n\n1. **Headline** (H1)\n   - Focus on what happened and who's affected\n   - Include defendant name\n   - Make it urgent and action-oriented\n   - Example: \"Were You Overcharged by [Defendant]? Investigation Underway\"\n\n2. **Lead Paragraph** (2-3 sentences)\n   - Immediately state the problem\n   - Identify who may be affected\n   - Create urgency without hype\n\n3. **Do You Qualify?** (H2)\n   - Bulleted list of eligibility criteria\n   - Be specific about:\n     * Time periods\n     * Products/services involved\n     * Types of harm/damages\n   - Each bullet should be clear and verifiable\n\n4. **What We're Investigating** (H2, 1-2 paragraphs)\n   - Explain the alleged wrongdoing\n   - Provide factual details from the source document\n   - Mention potential legal violations (if applicable)\n   - Keep it factual, not sensationalized\n\n5. **No-Obligation Statement** (final paragraph)\n   - Reassure readers there's no cost to submit information\n   - Mention confidentiality\n   - Include a soft call-to-action\n\n**FORMATTING REQUIREMENTS:**\n- Use HTML formatting ONLY: <h1>, <h2>, <p>, <ul>, <li>, <strong>, <em>\n- Do NOT use markdown\n- Do NOT wrap output in ```html code blocks\n- Output ONLY the HTML content, no preamble or explanation\n- Use <strong> for emphasis, not bold text\n- Structure lists as <ul><li>...</li></ul>\n\n**EXCLUSIONS - DO NOT INCLUDE:**\n- Table of Contents\n- FAQ section\n- Infographic descriptions\n- Embedded document references\n- Timeline graphics\n- Key Facts boxes\n\n**CTA PLACEMENT NOTES:**\n- The WordPress theme will automatically inject lead capture forms\n- Do NOT write CTA HTML\n- Just write compelling content that motivates action\n\n**TONE GUIDELINES:**\n- Direct and professional\n- Create urgency without being pushy\n- Factual but accessible (8th grade reading level)\n- Empathetic to affected consumers\n- Authoritative but not legalistic\n\nI only want HTML format in output. No markdown, no code blocks, no explanations."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "id": "generate-article",
+      "name": "Generate Investigation Article",
+      "credentials": {
+        "anthropicApi": {
+          "id": "QIUyAAWFmOxaIZc6",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare payload for Publish & Distribute workflow\nconst articleHtml = $input.item.json.content[0].text;\nconst formData = $('Webhook Trigger').item.json;\n\nreturn {\n  json: {\n    articleHtml: articleHtml,\n    articleType: 'investigation',\n    defendant: formData.Defendant_Name,\n    caseNumber: formData.Case_Number || '',\n    ctaType: 'lead_capture',\n    pdfUrl: null,  // Investigations don't embed PDFs\n    customInstructions: formData.Custom_Instructions || '',\n    metaData: {\n      defendant: formData.Defendant_Name,\n      articleType: 'investigation'\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300],
+      "id": "prepare-payload",
+      "name": "Prepare Payload"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "PUBLISH_DISTRIBUTE_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [900, 300],
+      "id": "exec-publish",
+      "name": "Execute Publish & Distribute"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1120, 300],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Investigation Article Sub-Workflow\n\n**Purpose:** Generate 300-600 word lead generation articles for active investigations\n\n**Key Features:**\n- Direct, urgent tone\n- Eligibility criteria bullets\n- No-obligation statement\n- Lead capture CTA (auto-injected by theme)\n\n**Exclusions:**\n- No TOC\n- No FAQ\n- No infographic\n- No embedded PDF\n\n**Setup Required:**\nUpdate the Execute Workflow node with the Publish & Distribute workflow ID after importing.\n\n**Word Count Target:** 300-600 words",
+        "height": 440,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [180, 480],
+      "typeVersion": 1,
+      "id": "sticky-note",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate Investigation Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Investigation Article": {
+      "main": [
+        [
+          {
+            "node": "Prepare Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Payload": {
+      "main": [
+        [
+          {
+            "node": "Execute Publish & Distribute",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Publish & Distribute": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -1,0 +1,190 @@
+{
+  "name": "Sub: Settlement Article",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "settlement-article",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "webhookId": "settlement-article"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "claude-sonnet-4-5-20250929"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Act as an expert legal content writer for Class Action News. You are writing a comprehensive SETTLEMENT article for SEO traffic and email capture.\n\n**ARTICLE TYPE:** Settlement (SEO/Email Capture)\n**TARGET WORD COUNT:** 1,200-1,800 words\n**TONE:** Informative, helpful, authoritative\n**PURPOSE:** Attract SEO traffic, capture emails, provide complete settlement information\n\n**SOURCE DOCUMENT:**\n{{ $json.text }}\n\n**CASE INFORMATION:**\n- Defendant: {{ $json.Defendant_Name }}\n- Case Number: {{ $json.Case_Number }}\n\n**CUSTOM INSTRUCTIONS:**\n{{ $json.Custom_Instructions }}\n\n**REQUIRED STRUCTURE:**\n\n1. **Headline** (H1)\n   - Must include: Defendant name + settlement amount + \"class action settlement\"\n   - Example: \"[Defendant] Agrees to $X Million Class Action Settlement\"\n   - Make it clear and informative, not sensational\n\n2. **Key Facts Box** (at top of article)\n   - Create an HTML div with class=\"key-facts-box\"\n   - Include:\n     * Defendant name\n     * Settlement amount\n     * Claim filing deadline\n     * Proof required\n     * Estimated payout per claimant\n   - Format as structured list\n\n3. **Table of Contents** (auto-generated anchor links)\n   - Create a div with class=\"table-of-contents\"\n   - List all H2 sections with anchor links\n   - Use format: <a href=\"#section-id\">Section Name</a>\n\n4. **What Is This Settlement About?** (H2, id=\"what-is-settlement\")\n   - 2-3 paragraphs explaining:\n     * The allegations/claims\n     * What the defendant allegedly did wrong\n     * How the settlement resolves the matter\n   - Keep it clear and factual\n\n5. **Who Qualifies?** (H2, id=\"who-qualifies\")\n   - Create two-column split view (use divs with classes)\n   - LEFT: \"You May Qualify If...\"\n     * Bulleted list of eligibility criteria\n     * Be specific about dates, products, services\n   - RIGHT: \"You Do NOT Qualify If...\"\n     * Exclusions and disqualifying factors\n\n6. **How Much Can You Get?** (H2, id=\"payout-amounts\")\n   - Explain payment structure\n   - If there are tiers, create a table or structured list\n   - Include:\n     * Estimated per-person amounts\n     * Factors affecting payout\n     * Maximum possible recovery\n   - Be realistic about expectations\n\n7. **How to File a Claim** (H2, id=\"how-to-file\")\n   - Step-by-step numbered list\n   - Include:\n     * Where to file (claim administrator website)\n     * What information you'll need\n     * What documentation to gather\n     * Deadline emphasis\n   - Make it actionable and clear\n\n8. **Important Deadlines** (H2, id=\"deadlines\")\n   - Create a timeline structure\n   - Highlight key dates:\n     * Claim filing deadline\n     * Final approval hearing\n     * Objection/exclusion deadline\n     * Expected payment date\n   - Use <strong> to emphasize deadlines\n\n9. **FAQ Section** (H2, id=\"faq\")\n   - 5-7 common questions\n   - Format each as:\n     * <div class=\"faq-item\">\n     * <h3 class=\"faq-question\">Question?</h3>\n     * <div class=\"faq-answer\">Answer</div>\n   - Questions should cover:\n     * Cost to file\n     * Proof requirements\n     * Payment timing\n     * Objection rights\n     * Attorney representation\n     * Tax implications (if significant)\n\n10. **Settlement Document Reference**\n    - Add a section mentioning the embedded settlement agreement\n    - Simple paragraph: \"Review the complete settlement agreement below.\"\n    - Do NOT create the embed code (WordPress theme handles this)\n\n**FORMATTING REQUIREMENTS:**\n- Use HTML formatting ONLY: <h1>, <h2>, <h3>, <p>, <ul>, <li>, <ol>, <table>, <div>, <strong>, <em>\n- Do NOT use markdown\n- Do NOT wrap output in ```html code blocks\n- Output ONLY the HTML content, no preamble or explanation\n- Use semantic class names for styled components\n- Ensure all H2 sections have id attributes for TOC links\n\n**CTA PLACEMENT NOTES:**\n- The WordPress theme will inject email signup CTAs\n- Placement: After \"What Is This Settlement About?\" and before FAQ\n- Do NOT write CTA HTML yourself\n\n**TONE GUIDELINES:**\n- Authoritative but accessible\n- Helpful and thorough\n- 8th-9th grade reading level\n- Professional, not promotional\n- Empathetic to class members\n- Factual and balanced\n\nI only want HTML format in output. No markdown, no code blocks, no explanations."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "id": "generate-article",
+      "name": "Generate Settlement Article",
+      "credentials": {
+        "anthropicApi": {
+          "id": "QIUyAAWFmOxaIZc6",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-4-5-20251001"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Based on the following settlement article content, select the MOST appropriate infographic type and provide a detailed description for a graphic designer.\n\n**ARTICLE CONTENT:**\n{{ $('Generate Settlement Article').item.json.content[0].text }}\n\n**INFOGRAPHIC TYPE OPTIONS:**\n1. **Statistics** - Key numbers, percentages, dollar amounts\n2. **Timeline** - Important dates from filing to payment\n3. **Process Flow** - Step-by-step claim filing process\n4. **Eligibility Checker** - Visual decision tree for qualification\n5. **Compensation Tiers** - Visual breakdown of payment structure\n\n**YOUR TASK:**\nAnalyze the article and respond with ONLY a JSON object (no markdown, no code blocks):\n\n{\n  \"infographicType\": \"[choose one: statistics|timeline|process|eligibility|compensation]\",\n  \"title\": \"[Compelling infographic title, max 60 chars]\",\n  \"description\": \"[Detailed description for designer, 200-300 words, specifying what data to visualize, suggested layout, key elements to emphasize]\"\n}\n\nOutput ONLY the JSON object."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "id": "select-infographic",
+      "name": "Select Infographic Type",
+      "credentials": {
+        "anthropicApi": {
+          "id": "QIUyAAWFmOxaIZc6",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse infographic JSON and prepare payload for Publish & Distribute\nconst articleHtml = $('Generate Settlement Article').item.json.content[0].text;\nconst infographicRaw = $input.item.json.content[0].text;\nconst formData = $('Webhook Trigger').item.json;\n\n// Parse infographic JSON (Claude might wrap it in markdown)\nlet infographic;\ntry {\n  // Remove markdown code blocks if present\n  const cleanJson = infographicRaw.replace(/```json\\s*/gi, '').replace(/```\\s*/g, '').trim();\n  infographic = JSON.parse(cleanJson);\n} catch (e) {\n  // Fallback if parsing fails\n  infographic = {\n    infographicType: 'timeline',\n    title: 'Settlement Timeline',\n    description: 'Key dates from filing to payment'\n  };\n}\n\nreturn {\n  json: {\n    articleHtml: articleHtml,\n    articleType: 'settlement',\n    defendant: formData.Defendant_Name,\n    caseNumber: formData.Case_Number,\n    ctaType: 'email_signup',\n    pdfUrl: formData.pdfUrl || null,  // Will be set if PDF uploaded\n    customInstructions: formData.Custom_Instructions || '',\n    infographic: infographic,\n    metaData: {\n      defendant: formData.Defendant_Name,\n      caseNumber: formData.Case_Number,\n      articleType: 'settlement',\n      hasInfographic: true,\n      hasFAQ: true,\n      hasPDF: !!formData.pdfUrl\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300],
+      "id": "prepare-payload",
+      "name": "Prepare Payload"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "PUBLISH_DISTRIBUTE_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1120, 300],
+      "id": "exec-publish",
+      "name": "Execute Publish & Distribute"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1340, 300],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Settlement Article Sub-Workflow\n\n**Purpose:** Generate comprehensive 1,200-1,800 word settlement articles for SEO\n\n**Key Features:**\n- Key Facts box\n- Table of Contents\n- Eligibility split view\n- Payment tiers\n- FAQ with schema markup\n- Infographic selection (AI-driven)\n- PDF embedding\n- Email signup CTAs\n\n**Components:**\n1. Main article generation (Claude Sonnet)\n2. Infographic type selection (Claude Haiku)\n3. Payload preparation\n4. Publish & Distribute execution\n\n**Setup Required:**\nUpdate Execute Workflow node with Publish & Distribute workflow ID.\n\n**Word Count Target:** 1,200-1,800 words",
+        "height": 520,
+        "width": 340,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [180, 480],
+      "typeVersion": 1,
+      "id": "sticky-note",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate Settlement Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Settlement Article": {
+      "main": [
+        [
+          {
+            "node": "Select Infographic Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Infographic Type": {
+      "main": [
+        [
+          {
+            "node": "Prepare Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Payload": {
+      "main": [
+        [
+          {
+            "node": "Execute Publish & Distribute",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Publish & Distribute": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

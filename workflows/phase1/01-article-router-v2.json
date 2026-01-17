@@ -1,0 +1,306 @@
+{
+  "name": "Article Router",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "class-action-submission",
+        "formTitle": "Submit Class Action Article",
+        "formDescription": "Upload a class action document and select the article type to generate.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Article Type",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Enter: Investigation, Settlement, Complaint, or News"
+            },
+            {
+              "fieldLabel": "Case PDF Document",
+              "fieldType": "file",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Custom Instructions",
+              "fieldType": "textarea",
+              "placeholder": "Enter any custom instructions (optional)"
+            },
+            {
+              "fieldLabel": "Defendant Name",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "e.g., Acme Corporation"
+            },
+            {
+              "fieldLabel": "Case Number",
+              "fieldType": "text",
+              "placeholder": "e.g., 1:24-cv-12345"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.1,
+      "position": [260, 300],
+      "id": "80d66de7-8c8c-4a78-91cd-3ba13bd674c8",
+      "name": "Article Submission Form",
+      "webhookId": "class-action-submission"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Case_PDF_Document",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [480, 300],
+      "id": "ad3d4f10-b33c-4edf-9c04-2e10896db0b4",
+      "name": "Extract PDF Text"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "investigation-check",
+              "leftValue": "={{ $json.Article_Type }}",
+              "rightValue": "Investigation",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [700, 200],
+      "id": "if-investigation",
+      "name": "Is Investigation?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "settlement-check",
+              "leftValue": "={{ $json.Article_Type }}",
+              "rightValue": "Settlement",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [700, 340],
+      "id": "if-settlement",
+      "name": "Is Settlement?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "complaint-check",
+              "leftValue": "={{ $json.Article_Type }}",
+              "rightValue": "Complaint",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [700, 480],
+      "id": "if-complaint",
+      "name": "Is Complaint?"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "INVESTIGATION_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 100],
+      "id": "exec-investigation",
+      "name": "Execute Investigation Workflow"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "SETTLEMENT_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 300],
+      "id": "exec-settlement",
+      "name": "Execute Settlement Workflow"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "COMPLAINT_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 500],
+      "id": "exec-complaint",
+      "name": "Execute Complaint Workflow"
+    },
+    {
+      "parameters": {
+        "source": "parameter",
+        "workflowId": {
+          "__rl": true,
+          "value": "NEWS_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [920, 620],
+      "id": "exec-news",
+      "name": "Execute News Workflow"
+    },
+    {
+      "parameters": {
+        "content": "## Article Router Workflow\n\n**TEMPORARY:** Using text field instead of dropdown for Article Type.\nEnter exactly: Investigation, Settlement, Complaint, or News\n\n**Setup Required:**\nAfter importing all workflows, update the Execute Workflow nodes with correct workflow IDs.\n\n**Flow:**\n1. Form submission with article type (text input)\n2. PDF extraction\n3. Series of IF checks to route to correct sub-workflow\n4. Each sub-workflow handles generation and publishing",
+        "height": 440,
+        "width": 380,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [200, 700],
+      "typeVersion": 1,
+      "id": "sticky-note-1",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Article Submission Form": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Is Investigation?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is Settlement?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is Complaint?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Investigation?": {
+      "main": [
+        [
+          {
+            "node": "Execute Investigation Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Settlement?": {
+      "main": [
+        [
+          {
+            "node": "Execute Settlement Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Complaint?": {
+      "main": [
+        [
+          {
+            "node": "Execute Complaint Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute News Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

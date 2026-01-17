@@ -1,0 +1,192 @@
+{
+  "name": "Infographic Generation Section",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-infographic",
+              "leftValue": "={{ $('Execute Workflow Trigger').item.json.infographic !== undefined }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2880, 500],
+      "id": "check-has-infographic",
+      "name": "Has Infographic?"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $('Execute Workflow Trigger').item.json.infographic.description }}\n\nCreate a professional infographic with this title: {{ $('Execute Workflow Trigger').item.json.infographic.title }}\n\nStyle: Clean, modern infographic design with clear typography and data visualization. Use a professional color scheme (blues, grays, whites). Make it suitable for embedding in a legal news article. Ensure all text is legible and the layout is well-organized.",
+        "options": {
+          "size": "1024x1024",
+          "style": "natural"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [3100, 380],
+      "id": "generate-infographic",
+      "name": "Generate Infographic",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://classactionnews.com/wp-json/wp/v2/media",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Disposition",
+              "value": "=attachment; filename=\"infographic-{{ $('Create WordPress Draft').item.json.id }}.jpg\""
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [3320, 380],
+      "id": "upload-infographic",
+      "name": "Upload Infographic to WordPress",
+      "credentials": {
+        "wordpressApi": {
+          "id": "YOUR_WORDPRESS_CREDENTIAL_ID",
+          "name": "WordPress Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the uploaded infographic details\nconst infographicUrl = $input.item.json.source_url;\nconst postId = $('Create WordPress Draft').item.json.id;\nconst currentContent = $('Create WordPress Draft').item.json.content.rendered;\nconst infographicData = $('Execute Workflow Trigger').item.json.infographic;\n\n// Create infographic HTML with proper styling\nconst infographicHtml = `\n<div class=\"article-infographic\" style=\"margin: 30px 0; text-align: center; background: #f8f9fa; padding: 20px; border-radius: 8px;\">\n  <h3 style=\"margin-bottom: 15px; color: #2c3e50;\">${infographicData.title}</h3>\n  <img src=\"${infographicUrl}\" alt=\"${infographicData.title}\" style=\"max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);\" />\n</div>\n`;\n\n// Find a good insertion point - after the first or second H2 section\n// For Settlement articles, insert after \"What Is This Settlement About?\" section\nlet updatedContent = currentContent;\n\n// Try to insert after the first closing H2 + next paragraph\nconst h2Pattern = /<\\/h2>([\\s\\S]*?)<\\/p>/;\nconst match = updatedContent.match(h2Pattern);\n\nif (match) {\n  // Insert after the first paragraph following the first H2\n  const insertionPoint = match.index + match[0].length;\n  updatedContent = \n    updatedContent.slice(0, insertionPoint) + \n    '\\n' + infographicHtml + '\\n' + \n    updatedContent.slice(insertionPoint);\n} else {\n  // Fallback: insert at the beginning if pattern not found\n  updatedContent = infographicHtml + '\\n' + currentContent;\n}\n\nreturn {\n  json: {\n    postId: postId,\n    content: updatedContent,\n    infographicUrl: infographicUrl\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3540, 380],
+      "id": "insert-infographic-code",
+      "name": "Insert Infographic into Content"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://classactionnews.com/wp-json/wp/v2/posts/{{ $json.postId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": {{ JSON.stringify($json.content) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [3760, 380],
+      "id": "update-post-with-infographic",
+      "name": "Update Post with Infographic",
+      "credentials": {
+        "wordpressApi": {
+          "id": "YOUR_WORDPRESS_CREDENTIAL_ID",
+          "name": "WordPress Credential"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [3980, 500],
+      "id": "merge-infographic-paths",
+      "name": "Merge Infographic Paths"
+    }
+  ],
+  "connections": {
+    "Has Infographic?": {
+      "main": [
+        [
+          {
+            "node": "Generate Infographic",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Infographic Paths",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Generate Infographic": {
+      "main": [
+        [
+          {
+            "node": "Upload Infographic to WordPress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Infographic to WordPress": {
+      "main": [
+        [
+          {
+            "node": "Insert Infographic into Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Infographic into Content": {
+      "main": [
+        [
+          {
+            "node": "Update Post with Infographic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Post with Infographic": {
+      "main": [
+        [
+          {
+            "node": "Merge Infographic Paths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
