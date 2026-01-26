@@ -281,46 +281,48 @@ Phase 3 delivers the Operations Dashboard for content management and social medi
 - Cookie-based authentication middleware
 - Vercel deployment (recommended)
 
-### Social Media Draft Generation (DESIGNED - READY FOR IMPLEMENTATION ✅)
+### Social Media Draft Generation (IMPLEMENTED & DEPLOYED ✅)
 
-Social media draft generation has been fully designed and is ready to add to the Publish & Distribute workflow.
+Social media draft generation has been fully implemented and is operational in the Publish & Distribute workflow.
 
-**Implementation Details:**
-- 4 n8n nodes add ~5 seconds to workflow execution
-- Claude Haiku 4.5 generates platform-specific drafts (LinkedIn, X/Twitter, Facebook)
-- Tone varies by article type (investigation=urgent, settlement=deadline-focused, complaint=breaking news, news=brief update)
-- Platform-specific formatting: LinkedIn 1,300 chars, X 280 chars, Facebook 500 chars
-- Drafts stored in n8n "Social Media Drafts" Data Table
-- Operations dashboard ready to display drafts (API integration needed)
-- Complete documentation in `workflows/phase1/SOCIAL-MEDIA-*.md`
+**Implementation Status:**
+- ✅ 4 n8n nodes integrated into Publish & Distribute workflow
+- ✅ Claude Haiku 4.5 generates platform-specific drafts (LinkedIn, X/Twitter, Facebook)
+- ✅ Tone varies by article type (investigation=urgent, settlement=deadline-focused, complaint=breaking news, news=brief update)
+- ✅ Platform-specific formatting: LinkedIn 1,300 chars, X 280 chars, Facebook 500 chars
+- ✅ Drafts stored in n8n "Social Media Drafts" Data Table
+- ✅ n8n webhook API (`fetch-social-drafts`) for dashboard integration
+- ✅ Operations dashboard displays drafts with platform/status filtering
+- ✅ Complete documentation in `workflows/phase1/SOCIAL-MEDIA-*.md`
 
-**Files Ready:**
-- `workflows/phase1/SOCIAL-MEDIA-DESIGN.md` - Complete design specification with AI prompts, schemas, examples
-- `workflows/phase1/SOCIAL-MEDIA-SETUP.md` - Step-by-step setup guide with troubleshooting
-- `workflows/phase1/social-media-nodes.json` - Importable n8n node configuration (4 nodes)
+**Deployed Components:**
+- `workflows/phase1/social-media-nodes.json` - 4-node workflow (Generate → Parse → Split → Store)
+- `workflows/phase1/fetch-social-drafts-webhook-FIXED.json` - Dashboard API webhook
+- `workflows/phase1/SOCIAL-MEDIA-DESIGN.md` - Complete design specification
+- `workflows/phase1/SOCIAL-MEDIA-SETUP.md` - Step-by-step setup guide
 - `workflows/phase1/SOCIAL-MEDIA-QUICK-REF.md` - One-page quick reference
+- `ops-dashboard/lib/api.ts` - Dashboard integration via n8n webhook
 
-**To Deploy:**
-1. Create "Social Media Drafts" Data Table in n8n (11 columns)
-2. Import 4 nodes into Publish & Distribute workflow
-3. Configure Anthropic credentials and Data Table ID
-4. Connect nodes after "Update Articles Database"
-5. Test with each article type
-6. Update dashboard `fetchSocialDrafts()` to use n8n Data Table API
+**Production Usage:**
+1. Every article published via Publish & Distribute automatically generates 3 social drafts
+2. Drafts appear in Operations Dashboard Social Queue tab
+3. Filter by platform (LinkedIn/X/Facebook) or status (pending/published/failed)
+4. Ready for Phase 3.3 social publishing workflow when accounts are configured
 
 **Cost per article:** ~$0.005 (Claude Haiku, 3 drafts)
+**Performance:** Adds ~5 seconds to workflow execution
 
 ## Future Enhancement Considerations
 
 Per the scope document, remaining Phase 2-3 deliverables:
 
-- **Multi-CTA System**: Three CTA types (lead capture, case tracker, newsletter) injected based on article type via WordPress theme code
-- **Schema Markup**: NewsArticle + FAQPage schema for Settlement articles
-- **Infographic Generation**: ✅ IMPLEMENTED in Phase 1 - AI-selected visualization types (statistics, timeline, process, eligibility, compensation tiers) for Settlement articles
-- **PDF Embedding**: Court document viewers in Settlement and Complaint articles
-- **Operations Dashboard**: ✅ IMPLEMENTED in Phase 3 - Subdomain application at ops.classactionnews.com for content pipeline visibility and social media management
-- **Social Media Draft Generation**: ✅ DESIGNED - Platform-specific drafts (LinkedIn/X/Facebook) with tone matched to article type - Complete specs and importable nodes ready for deployment
-- **Social Media Publishing Workflow**: Webhook-triggered publishing to LinkedIn, X, Facebook APIs with status sync - Requires social media account credentials
+- **Multi-CTA System**: Three CTA types (lead capture, case tracker, newsletter) injected based on article type via WordPress theme code - Pending Phase 2
+- **Schema Markup**: NewsArticle + FAQPage schema for Settlement articles - Pending Phase 2
+- **Infographic Generation**: ✅ IMPLEMENTED - AI-selected visualization types (statistics, timeline, process, eligibility, compensation tiers) for Settlement articles
+- **PDF Embedding**: Court document viewers in Settlement and Complaint articles - Pending Phase 2
+- **Operations Dashboard**: ✅ IMPLEMENTED - Next.js application at ops.classactionnews.com for content pipeline visibility and social media management
+- **Social Media Draft Generation**: ✅ IMPLEMENTED - Platform-specific drafts (LinkedIn/X/Facebook) with tone matched to article type, automated generation, dashboard integration
+- **Social Media Publishing Workflow**: Webhook-triggered publishing to LinkedIn, X, Facebook APIs with status sync - Pending Phase 3.3 (requires social media account credentials)
 
 ## Project Contact
 
