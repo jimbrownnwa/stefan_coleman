@@ -1,0 +1,92 @@
+{
+  "name": "Fetch Social Drafts (Webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "fetch-social-drafts",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "webhookId": "fetch-social-drafts"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "dataTableId": {
+          "__rl": true,
+          "value": "3A8RtggugFagJlPO",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [460, 300],
+      "id": "get-social-drafts",
+      "name": "Get Social Drafts from Table"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [680, 300],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Fetch Social Drafts Webhook\n\n**Purpose:** Provides API endpoint for Operations Dashboard to fetch social media drafts\n\n**Endpoint:** GET /webhook/fetch-social-drafts\n\n**How it works:**\n1. Webhook receives GET request\n2. Fetches all rows from Social Media Drafts Data Table\n3. Returns data as JSON array\n\n**Response Format:**\n```json\n[\n  {\n    \"id\": 1,\n    \"articleId\": 12345,\n    \"articleTitle\": \"Article Title\",\n    \"articleUrl\": \"https://...\",\n    \"articleType\": \"settlement\",\n    \"platform\": \"linkedin\",\n    \"content\": \"Social media post...\",\n    \"hashtags\": \"[\\\"ClassAction\\\"]\",\n    \"status\": \"pending\",\n    \"createdAt\": \"2026-01-25T10:00:00Z\",\n    \"publishedAt\": null\n  }\n]\n```\n\n**Setup:**\n1. Activate this workflow\n2. Copy the Production URL\n3. Add to dashboard .env.local:\n   N8N_SOCIAL_WEBHOOK_FETCH_URL=<production-url>\n\n**Security Note:**\nFor production, add authentication (API key header check)",
+        "height": 520,
+        "width": 480,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [200, 480],
+      "typeVersion": 1,
+      "id": "sticky-note",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Social Drafts from Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Social Drafts from Table": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-01-25T00:00:00.000Z",
+  "versionId": "1"
+}

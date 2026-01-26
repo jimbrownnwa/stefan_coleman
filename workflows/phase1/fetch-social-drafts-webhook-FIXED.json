@@ -1,0 +1,113 @@
+{
+  "name": "Fetch Social Drafts (Webhook) FIXED",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "fetch-social-drafts",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "webhookId": "fetch-social-drafts"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "dataTableId": {
+          "__rl": true,
+          "value": "3A8RtggugFagJlPO",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [460, 300],
+      "id": "get-social-drafts",
+      "name": "Get All Rows"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format response as JSON array for dashboard\nconst items = $input.all();\n\n// Return array of all social drafts\nreturn [{\n  json: items.map(item => item.json)\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 300],
+      "id": "format-response",
+      "name": "Format Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstEntryJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [860, 300],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Fetch Social Drafts Webhook - FIXED\n\n**Endpoint:** GET /webhook/fetch-social-drafts\n\n**Flow:**\n1. Webhook receives request\n2. Get All Rows from Social Media Drafts table\n3. Format as JSON array\n4. Respond with firstEntryJson (the array)\n\n**Returns:** JSON array of social drafts\n\n**Test:**\ncurl https://n8n.srv1234150.hstgr.cloud/webhook/fetch-social-drafts",
+        "height": 340,
+        "width": 380,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [200, 480],
+      "typeVersion": 1,
+      "id": "sticky-note",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get All Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Rows": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-01-25T00:00:00.000Z",
+  "versionId": "2"
+}

@@ -1,0 +1,170 @@
+{
+  "name": "Social Media Draft Generation Nodes",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-4-5-20251001"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a social media manager for Class Action News, creating platform-specific social media posts for a new article.\n\nARTICLE INFORMATION:\nTitle: {{ $('Generate Title').item.json.content[0].text }}\nType: {{ $('When Executed by Another Workflow').item.json.articleType }}\nDefendant: {{ $('When Executed by Another Workflow').item.json.defendant }}\nURL: {{ $('Create WordPress Draft').item.json.link }}\nMeta Description: {{ JSON.parse($('Generate SEO Metadata').item.json.choices[0].message.content).metaDescription }}\n\nTASK:\nCreate three social media drafts for this article, one for each platform. Each draft should:\n1. Match the platform's style and character limits\n2. Use the appropriate tone for the article type (see below)\n3. Include a call-to-action\n4. Be compelling and shareable\n\nTONE BY ARTICLE TYPE:\n- investigation: Urgent, qualifying (\"Were you affected by...?\", \"You may be entitled to compensation\")\n- settlement: Informative, deadline-focused (\"Claim deadline approaching\", \"Settlement payments available\")\n- complaint: News-breaking (\"JUST FILED:\", \"Breaking:\", \"New lawsuit\")\n- news: Brief update (\"Update:\", \"Latest:\", \"Development\")\n\nPLATFORM REQUIREMENTS:\n- LinkedIn: Professional, 1,300 characters max, industry-focused, can use emojis sparingly\n- X (Twitter): Concise, 280 characters max, attention-grabbing, use emojis\n- Facebook: Conversational, ~500 characters, friendly tone, clear CTA\n\nRETURN ONLY valid JSON (no markdown, no code blocks):\n{\n  \"linkedin\": {\n    \"platform\": \"linkedin\",\n    \"content\": \"Your LinkedIn post here (max 1,300 chars)\",\n    \"hashtags\": [\"ClassAction\", \"ConsumerRights\", \"LegalNews\"]\n  },\n  \"x\": {\n    \"platform\": \"x\",\n    \"content\": \"Your X/Twitter post here (max 280 chars)\",\n    \"hashtags\": [\"ClassAction\", \"Settlement\"]\n  },\n  \"facebook\": {\n    \"platform\": \"facebook\",\n    \"content\": \"Your Facebook post here (~500 chars)\",\n    \"hashtags\": []\n  }\n}\n\nIMPORTANT:\n- DO NOT include the URL in the content (it will be added automatically)\n- Keep character counts within limits\n- Match the tone to the article type\n- Make posts engaging and shareable"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 2000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        -32
+      ],
+      "id": "generate-social-drafts",
+      "name": "Generate Social Media Drafts",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_ANTHROPIC_CREDENTIAL_ID",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse social media drafts from AI response\nconst aiResponse = $input.item.json.content[0].text;\nconst postId = $('Create WordPress Draft').item.json.id;\nconst articleTitle = $('Generate Title').item.json.content[0].text;\nconst articleUrl = $('Create WordPress Draft').item.json.link;\nconst articleType = $('When Executed by Another Workflow').item.json.articleType;\n\n// Remove markdown code blocks if present\nconst cleanJson = aiResponse\n  .replace(/```json\\s*/gi, '')\n  .replace(/```\\s*/g, '')\n  .trim();\n\nlet socialDrafts;\ntry {\n  socialDrafts = JSON.parse(cleanJson);\n} catch (e) {\n  // Fallback if parsing fails\n  console.error('Failed to parse social drafts JSON:', e);\n  socialDrafts = {\n    linkedin: {\n      platform: \"linkedin\",\n      content: `New article: ${articleTitle}`,\n      hashtags: [\"ClassAction\", \"ConsumerRights\"]\n    },\n    x: {\n      platform: \"x\",\n      content: `${articleTitle}`,\n      hashtags: [\"ClassAction\"]\n    },\n    facebook: {\n      platform: \"facebook\",\n      content: `New article: ${articleTitle}`,\n      hashtags: []\n    }\n  };\n}\n\n// Add article metadata to each draft\nconst enrichedDrafts = {\n  linkedin: {\n    ...socialDrafts.linkedin,\n    articleId: postId,\n    articleTitle: articleTitle,\n    articleUrl: articleUrl,\n    articleType: articleType,\n    status: 'pending',\n    createdAt: new Date().toISOString()\n  },\n  x: {\n    ...socialDrafts.x,\n    articleId: postId,\n    articleTitle: articleTitle,\n    articleUrl: articleUrl,\n    articleType: articleType,\n    status: 'pending',\n    createdAt: new Date().toISOString()\n  },\n  facebook: {\n    ...socialDrafts.facebook,\n    articleId: postId,\n    articleTitle: articleTitle,\n    articleUrl: articleUrl,\n    articleType: articleType,\n    status: 'pending',\n    createdAt: new Date().toISOString()\n  }\n};\n\nreturn {\n  json: enrichedDrafts\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4640,
+        -32
+      ],
+      "id": "parse-social-drafts",
+      "name": "Parse Social Drafts"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Split social drafts object into separate items for Data Table insertion\nconst drafts = $input.item.json;\n\nreturn [\n  { json: drafts.linkedin },\n  { json: drafts.x },\n  { json: drafts.facebook }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4880,
+        -32
+      ],
+      "id": "split-social-items",
+      "name": "Split Into Separate Items"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_SOCIAL_DRAFTS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Social Media Drafts"
+        },
+        "fieldsToSend": "defineBelow",
+        "fields": {
+          "values": [
+            {
+              "fieldName": "articleId",
+              "fieldValue": "={{ $json.articleId }}"
+            },
+            {
+              "fieldName": "articleTitle",
+              "fieldValue": "={{ $json.articleTitle }}"
+            },
+            {
+              "fieldName": "articleUrl",
+              "fieldValue": "={{ $json.articleUrl }}"
+            },
+            {
+              "fieldName": "articleType",
+              "fieldValue": "={{ $json.articleType }}"
+            },
+            {
+              "fieldName": "platform",
+              "fieldValue": "={{ $json.platform }}"
+            },
+            {
+              "fieldName": "content",
+              "fieldValue": "={{ $json.content }}"
+            },
+            {
+              "fieldName": "hashtags",
+              "fieldValue": "={{ JSON.stringify($json.hashtags) }}"
+            },
+            {
+              "fieldName": "status",
+              "fieldValue": "={{ $json.status }}"
+            },
+            {
+              "fieldName": "createdAt",
+              "fieldValue": "={{ $json.createdAt }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5120,
+        -32
+      ],
+      "id": "store-social-draft",
+      "name": "Store Social Draft"
+    }
+  ],
+  "connections": {
+    "Generate Social Media Drafts": {
+      "main": [
+        [
+          {
+            "node": "Parse Social Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Social Drafts": {
+      "main": [
+        [
+          {
+            "node": "Split Into Separate Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Into Separate Items": {
+      "main": [
+        [
+          {
+            "node": "Store Social Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "6fd8f8d1d17cbfe8cfa75816e74e3409658dd3ddb93fc994f89d238a544040f3"
+  },
+  "tags": []
+}
